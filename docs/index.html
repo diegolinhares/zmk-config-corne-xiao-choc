@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Chippy — layout Apple para macOS e iPadOS</title>
+  <style>
+    :root {
+      --background: #f5f4f0;
+      --surface: #ffffff;
+      --surface-subtle: #eeece6;
+      --foreground: #1d1d1f;
+      --muted: #66645f;
+      --border: #d7d4cc;
+      --accent: #175cd3;
+      --accent-soft: #e8f0ff;
+      --accent-foreground: #ffffff;
+      --code: #e6f4ee;
+      --nav: #f3ecff;
+      --system: #fff0df;
+      --mouse: #e5f3f5;
+      --mod: #f6e8ed;
+      --radius: 14px;
+      --shadow: 0 12px 34px rgb(29 29 31 / 8%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #121315;
+        --surface: #1b1c1f;
+        --surface-subtle: #24262a;
+        --foreground: #f4f4f5;
+        --muted: #b4b4b8;
+        --border: #383a40;
+        --accent: #8db4ff;
+        --accent-soft: #233654;
+        --accent-foreground: #111827;
+        --code: #18382e;
+        --nav: #312546;
+        --system: #48301e;
+        --mouse: #18373c;
+        --mod: #452a35;
+        --shadow: 0 12px 34px rgb(0 0 0 / 25%);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 72px 0 42px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 840px;
+      margin-bottom: 18px;
+      font-size: clamp(2.35rem, 6vw, 5.2rem);
+      font-weight: 500;
+      letter-spacing: -0.055em;
+      line-height: 0.98;
+    }
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: clamp(1.7rem, 4vw, 2.65rem);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+    }
+
+    h3 {
+      margin-bottom: 8px;
+      font-size: 1.08rem;
+      font-weight: 500;
+    }
+
+    .lead {
+      max-width: 710px;
+      margin-bottom: 22px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    .chips,
+    .layer-controls,
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 5px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .section {
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-heading {
+      max-width: 720px;
+      margin-bottom: 28px;
+    }
+
+    .section-heading p {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .card p:last-child,
+    .card ol:last-child,
+    .card ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-number {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 18px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    code,
+    kbd {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--foreground);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    code {
+      padding: 2px 5px;
+    }
+
+    kbd {
+      padding: 3px 7px;
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .layer-panel {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .layer-controls {
+      margin-bottom: 14px;
+    }
+
+    .layer-button {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      color: var(--foreground);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .layer-button[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-foreground);
+    }
+
+    .layer-note {
+      min-height: 50px;
+      margin-bottom: 18px;
+      color: var(--muted);
+    }
+
+    .keyboard {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
+    }
+
+    .half-label {
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .half-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .key,
+    .key-spacer {
+      min-width: 0;
+      min-height: 62px;
+    }
+
+    .key {
+      display: grid;
+      align-content: center;
+      padding: 5px 3px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      color: var(--foreground);
+      font: inherit;
+      font-size: clamp(0.66rem, 1.35vw, 0.82rem);
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+
+    .key[data-kind="mod"] { background: var(--mod); }
+    .key[data-kind="nav"] { background: var(--nav); }
+    .key[data-kind="code"] { background: var(--code); }
+    .key[data-kind="system"] { background: var(--system); }
+    .key[data-kind="mouse"] { background: var(--mouse); }
+    .key[data-kind="layer"] { border-color: var(--accent); background: var(--accent-soft); }
+
+    .key-hold {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.72em;
+    }
+
+    .key-detail {
+      min-height: 50px;
+      margin: 16px 0 0;
+      padding: 12px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--foreground);
+    }
+
+    .legend {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    .swatch.mod { background: var(--mod); }
+    .swatch.nav { background: var(--nav); }
+    .swatch.code { background: var(--code); }
+    .swatch.system { background: var(--system); }
+    .swatch.mouse { background: var(--mouse); }
+    .swatch.layer { background: var(--accent-soft); border-color: var(--accent); }
+
+    .activation-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .activation {
+      padding: 13px;
+      border-top: 3px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .activation strong {
+      display: block;
+      font-weight: 500;
+    }
+
+    .activation span {
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .two-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .path {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .path li + li {
+      margin-top: 8px;
+    }
+
+    .profile-table,
+    .accent-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .profile-table th,
+    .profile-table td,
+    .accent-table th,
+    .accent-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .profile-table th,
+    .accent-table th {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 28px 0 44px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .footer p {
+      margin-bottom: 0;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 860px) {
+      .grid,
+      .activation-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .keyboard,
+      .two-columns {
+        grid-template-columns: 1fr;
+      }
+
+      .key {
+        font-size: 0.76rem;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+      }
+
+      .hero {
+        padding-top: 44px;
+      }
+
+      .section {
+        padding: 38px 0;
+      }
+
+      .grid,
+      .activation-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .layer-panel {
+        padding: 12px;
+      }
+
+      .keyboard {
+        gap: 16px;
+      }
+
+      .key,
+      .key-spacer {
+        min-height: 52px;
+      }
+
+      .key {
+        font-size: 0.66rem;
+      }
+
+      .footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Corne XIAO Choc · ZMK</p>
+      <h1>Um layout Apple para três telas.</h1>
+      <p class="lead">Configuração de 42 teclas feita para alternar entre dois MacBooks Air e um iPad, com atalhos Command, acentos em português e controle de mídia sem depender do cabo no uso diário.</p>
+      <div class="chips" aria-label="Resumo do layout">
+        <span class="chip">macOS + iPadOS</span>
+        <span class="chip">BT0 · MacBook Air 1</span>
+        <span class="chip">BT1 · MacBook Air 2</span>
+        <span class="chip">BT2 · iPad</span>
+        <span class="chip">ABC – Extended</span>
+      </div>
+    </header>
+
+    <section class="section" id="inicio">
+      <div class="section-heading">
+        <p class="eyebrow">Primeiro uso</p>
+        <h2>Configure uma vez, depois apenas troque o perfil.</h2>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="step-number">1</span>
+          <h3>Grave o firmware por USB</h3>
+          <p class="muted">O cabo é necessário para instalar uma nova versão do firmware e pode ser usado para carregar. Para digitar no dia a dia, Bluetooth basta.</p>
+        </article>
+        <article class="card">
+          <span class="step-number">2</span>
+          <h3>Pare os três perfis</h3>
+          <p class="muted">Segure <kbd>Nav</kbd> + <kbd>Code</kbd>, escolha BT0, BT1 ou BT2 e conecte o Chippy nas configurações Bluetooth do aparelho correspondente.</p>
+        </article>
+        <article class="card">
+          <span class="step-number">3</span>
+          <h3>Use ABC – Extended</h3>
+          <p class="muted">Selecione o mesmo layout de entrada no macOS e no iPadOS. Assim, as teclas de <strong>ç</strong> e acentos produzem o mesmo resultado nos três aparelhos.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="camadas">
+      <div class="section-heading">
+        <p class="eyebrow">Mapa interativo</p>
+        <h2>As cinco camadas.</h2>
+        <p>Escolha uma camada e toque em qualquer tecla para ver a função completa.</p>
+      </div>
+
+      <div class="layer-panel" id="layer-map">
+        <div class="layer-controls" role="group" aria-label="Escolher camada">
+          <button class="layer-button" type="button" data-layer="base" aria-pressed="true">Base</button>
+          <button class="layer-button" type="button" data-layer="nav" aria-pressed="false">Nav + Num</button>
+          <button class="layer-button" type="button" data-layer="code" aria-pressed="false">Code + PT</button>
+          <button class="layer-button" type="button" data-layer="apple" aria-pressed="false">Apple + aparelhos</button>
+          <button class="layer-button" type="button" data-layer="mouse" aria-pressed="false">Mouse</button>
+        </div>
+
+        <p class="layer-note" id="layer-note"></p>
+
+        <div class="keyboard" role="group" aria-label="Mapa das 42 teclas">
+          <section aria-labelledby="left-label">
+            <p class="half-label" id="left-label">Mão esquerda</p>
+            <div class="half-grid" id="left-half"></div>
+          </section>
+          <section aria-labelledby="right-label">
+            <p class="half-label" id="right-label">Mão direita</p>
+            <div class="half-grid" id="right-half"></div>
+          </section>
+        </div>
+
+        <p class="key-detail" id="key-detail" aria-live="polite"></p>
+
+        <div class="legend" aria-label="Legenda">
+          <span class="legend-item"><i class="swatch layer"></i>Camada</span>
+          <span class="legend-item"><i class="swatch mod"></i>Modificador</span>
+          <span class="legend-item"><i class="swatch nav"></i>Navegação</span>
+          <span class="legend-item"><i class="swatch code"></i>Código/PT</span>
+          <span class="legend-item"><i class="swatch system"></i>Apple/BT</span>
+          <span class="legend-item"><i class="swatch mouse"></i>Mouse</span>
+        </div>
+
+        <div class="activation-grid" aria-label="Como ativar as camadas">
+          <div class="activation"><strong>Base</strong><span>Sempre ativa</span></div>
+          <div class="activation"><strong>Nav + Num</strong><span>Segure Nav</span></div>
+          <div class="activation"><strong>Code + PT</strong><span>Segure Code</span></div>
+          <div class="activation"><strong>Apple</strong><span>Segure Nav + Code</span></div>
+          <div class="activation"><strong>Mouse</strong><span>Ative na camada Apple</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="apple">
+      <div class="section-heading">
+        <p class="eyebrow">macOS e iPadOS</p>
+        <h2>O mesmo layout de entrada nos três aparelhos.</h2>
+        <p>O firmware envia códigos de teclado US e usa Option para gerar <strong>ç</strong> e teclas mortas. Por isso, o host precisa estar em ABC – Extended.</p>
+      </div>
+
+      <div class="two-columns">
+        <article class="card">
+          <h3>No MacBook Air</h3>
+          <ol class="path">
+            <li>Abra <strong>Ajustes do Sistema → Teclado</strong>.</li>
+            <li>Em <strong>Entrada de Texto</strong>, clique em <strong>Editar</strong>.</li>
+            <li>Adicione <strong>English → ABC – Extended</strong>.</li>
+            <li>Deixe ABC – Extended ativo ao usar o Chippy.</li>
+          </ol>
+          <p><a href="https://support.apple.com/guide/mac-help/mchl84525d76/mac">Instruções oficiais da Apple para fontes de entrada</a></p>
+        </article>
+
+        <article class="card">
+          <h3>No iPad</h3>
+          <ol class="path">
+            <li>Abra <strong>Ajustes → Geral → Teclado</strong>.</li>
+            <li>Entre em <strong>Teclado Físico</strong>.</li>
+            <li>Toque no idioma usado com o teclado.</li>
+            <li>Escolha <strong>ABC – Extended</strong>.</li>
+          </ol>
+          <p><a href="https://support.apple.com/guide/ipad/ipad191d26a9/ipados">Instruções oficiais da Apple para o layout físico do iPad</a></p>
+        </article>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <h3>Acentos e português</h3>
+        <table class="accent-table">
+          <thead>
+            <tr><th>Tecla em Code + PT</th><th>O que faz</th><th>Exemplo</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>ç</kbd></td><td>Envia Option + C</td><td>ç</td></tr>
+            <tr><td><kbd>´</kbd></td><td>Agudo; pressione depois a letra</td><td>´ + a → á</td></tr>
+            <tr><td><kbd>`</kbd></td><td>Grave; pressione depois a letra</td><td>` + a → à</td></tr>
+            <tr><td><kbd>~◌</kbd></td><td>Til; pressione depois a letra</td><td>~ + a → ã</td></tr>
+            <tr><td><kbd>^◌</kbd></td><td>Circunflexo; pressione depois a letra</td><td>^ + a → â</td></tr>
+            <tr><td><kbd>¨</kbd></td><td>Trema; pressione depois a letra</td><td>¨ + u → ü</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="bluetooth">
+      <div class="section-heading">
+        <p class="eyebrow">Bluetooth</p>
+        <h2>Dois MacBooks e um iPad, cada um em seu perfil.</h2>
+        <p>O ZMK mantém cinco perfis. Este fluxo usa os três primeiros e deixa os demais disponíveis.</p>
+      </div>
+
+      <div class="two-columns">
+        <article class="card">
+          <h3>Mapa dos aparelhos</h3>
+          <table class="profile-table">
+            <thead><tr><th>Perfil</th><th>Aparelho</th><th>Como selecionar</th></tr></thead>
+            <tbody>
+              <tr><td>BT0</td><td>MacBook Air 1</td><td>Nav + Code → BT0</td></tr>
+              <tr><td>BT1</td><td>MacBook Air 2</td><td>Nav + Code → BT1</td></tr>
+              <tr><td>BT2</td><td>iPad</td><td>Nav + Code → BT2</td></tr>
+              <tr><td>BT3–BT4</td><td>Reservados</td><td>Disponíveis na mesma camada</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card">
+          <h3>Sequência de pareamento</h3>
+          <ol class="path">
+            <li>No Chippy, segure <kbd>Nav</kbd> + <kbd>Code</kbd> e selecione o perfil.</li>
+            <li>No Mac, abra <strong>Ajustes do Sistema → Bluetooth</strong>. No iPad, abra <strong>Ajustes → Bluetooth</strong>.</li>
+            <li>Selecione <strong>Chippy</strong> quando ele aparecer.</li>
+            <li>Repita com BT0, BT1 e BT2, sempre no aparelho correspondente.</li>
+          </ol>
+          <p><a href="https://support.apple.com/guide/ipad/ipad997da4cf/ipados">Parear um acessório Bluetooth no iPad</a></p>
+        </article>
+      </div>
+
+      <aside class="notice">
+        <strong>Ao refazer um pareamento:</strong> primeiro selecione o perfil, use <kbd>BT Clear</kbd> no Chippy e também escolha “Esquecer este dispositivo” no Mac ou iPad. Depois faça o pareamento de novo. Limpar somente um lado deixa as chaves Bluetooth fora de sincronia.
+      </aside>
+    </section>
+
+    <section class="section" id="usb">
+      <div class="section-heading">
+        <p class="eyebrow">USB</p>
+        <h2>O cabo é opcional para digitar.</h2>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>Uso normal</h3>
+          <p class="muted">Não precisa ligar por USB. Escolha BT0, BT1 ou BT2 e o teclado envia as teclas por Bluetooth.</p>
+        </article>
+        <article class="card">
+          <h3>Carregando e digitando por Bluetooth</h3>
+          <p class="muted">Ao conectar o cabo só para energia, use <kbd>BLE</kbd> na camada Apple. O ZMK prefere USB quando os dois caminhos estão disponíveis.</p>
+        </article>
+        <article class="card">
+          <h3>Digitando pelo cabo</h3>
+          <p class="muted">Conecte a metade esquerda e selecione <kbd>USB</kbd> na camada Apple. O último tipo de saída escolhido fica salvo.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="firmware">
+      <div class="section-heading">
+        <p class="eyebrow">Alterações futuras</p>
+        <h2>O layout vive no firmware.</h2>
+        <p>Esta configuração ainda é editada no arquivo <code>config/chippy.keymap</code> e compilada pelo GitHub Actions. O ZMK Studio não está habilitado nesta versão; o HTML serve como documentação fiel das camadas.</p>
+      </div>
+      <div class="two-columns">
+        <article class="card">
+          <h3>Arquivo principal</h3>
+          <p><code>config/chippy.keymap</code></p>
+          <p class="muted">Define as cinco camadas, os atalhos Apple, os perfis Bluetooth e o mouse.</p>
+        </article>
+        <article class="card">
+          <h3>Build</h3>
+          <p><code>.github/workflows/build.yml</code></p>
+          <p class="muted">Cada push dispara o build do ZMK. Para gravar uma mudança, baixe os UF2 gerados e atualize as duas metades por USB.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Chippy · Corne XIAO Choc · 42 teclas</p>
+      <p><a href="https://zmk.dev/docs/keymaps/behaviors/bluetooth">Perfis Bluetooth no ZMK</a> · <a href="https://zmk.dev/docs/keymaps/behaviors/outputs">Saída USB/BLE no ZMK</a></p>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const root = document.getElementById('layer-map');
+      const leftHalf = document.getElementById('left-half');
+      const rightHalf = document.getElementById('right-half');
+      const note = document.getElementById('layer-note');
+      const detail = document.getElementById('key-detail');
+
+      const key = (label, kind = 'plain', description = label, hold = '') => ({ label, kind, description, hold });
+      const base = (label = 'Base') => key(label, 'plain', 'Mantém a função da camada Base');
+
+      const layers = {
+        base: {
+          note: 'QWERTY com modificadores Apple espelhados na home row. Toque produz a letra; segurar produz o modificador indicado.',
+          left: [
+            key('Tab'), key('Q'), key('W'), key('E'), key('R'), key('T'),
+            key('Esc', 'mod', 'Toque: Escape. Segure: Control.', '⌃ Ctrl'), key('A', 'mod', 'Toque: A. Segure: Command.', '⌘ Cmd'), key('S', 'mod', 'Toque: S. Segure: Option.', '⌥ Opt'), key('D', 'mod', 'Toque: D. Segure: Shift.', '⇧ Shift'), key('F', 'mod', 'Toque: F. Segure: Control.', '⌃ Ctrl'), key('G'),
+            key('Shift', 'mod'), key('Z'), key('X'), key('C'), key('V'), key('B'),
+            null, null, null, key('Cmd', 'mod', 'Command dedicado'), key('Nav', 'layer', 'Segure para Nav + Num'), key('Space')
+          ],
+          right: [
+            key('Y'), key('U'), key('I'), key('O'), key('P'), key('⌫'),
+            key('H'), key('J', 'mod', 'Toque: J. Segure: Control.', '⌃ Ctrl'), key('K', 'mod', 'Toque: K. Segure: Shift.', '⇧ Shift'), key('L', 'mod', 'Toque: L. Segure: Option.', '⌥ Opt'), key(';', 'mod', 'Toque: ponto e vírgula. Segure: Command.', '⌘ Cmd'), key("'"),
+            key('N'), key('M'), key(','), key('.'), key('/'), key('Del', 'mod', 'Toque: apagar à frente. Segure: Shift.', '⇧ Shift'),
+            key('Enter'), key('Code', 'layer', 'Segure para Code + PT'), key('Option', 'mod'), null, null, null
+          ]
+        },
+        nav: {
+          note: 'Segure Nav. Números ficam na primeira linha, atalhos Command na home row e F1–F12 na terceira linha.',
+          left: [
+            key('`', 'code'), key('1', 'code'), key('2', 'code'), key('3', 'code'), key('4', 'code'), key('5', 'code'),
+            key('⌘ A', 'nav', 'Selecionar tudo'), key('⌘ Z', 'nav', 'Desfazer'), key('⌘ X', 'nav', 'Recortar'), key('⌘ C', 'nav', 'Copiar'), key('⌘ V', 'nav', 'Colar'), key('⌘ S', 'nav', 'Salvar'),
+            key('F1', 'system'), key('F2', 'system'), key('F3', 'system'), key('F4', 'system'), key('F5', 'system'), key('F6', 'system'),
+            null, null, null, base('Cmd'), key('Nav', 'layer', 'Mantenha pressionada'), base('Space')
+          ],
+          right: [
+            key('6', 'code'), key('7', 'code'), key('8', 'code'), key('9', 'code'), key('0', 'code'), key('⌫'),
+            key('←', 'nav'), key('↓', 'nav'), key('↑', 'nav'), key('→', 'nav'), key('⌘ ←', 'nav', 'Início da linha'), key('⌘ →', 'nav', 'Fim da linha'),
+            key('F7', 'system'), key('F8', 'system'), key('F9', 'system'), key('F10', 'system'), key('F11', 'system'), key('F12', 'system'),
+            base('Enter'), base('Code'), base('Option'), null, null, null
+          ]
+        },
+        code: {
+          note: 'Segure Code. Símbolos seguem US/ABC – Extended; a terceira linha traz ç, teclas mortas e movimentos Command.',
+          left: [
+            key('`', 'code'), key('!', 'code'), key('@', 'code'), key('#', 'code'), key('$', 'code'), key('%', 'code'),
+            key('~', 'code'), key('(', 'code'), key(')', 'code'), key('[', 'code'), key(']', 'code'), key('{', 'code'),
+            key('ç', 'code', 'Option + C no ABC – Extended'), key('´', 'code', 'Acento agudo; pressione depois a letra'), key('`◌', 'code', 'Acento grave; pressione depois a letra'), key('~◌', 'code', 'Til; pressione depois a letra'), key('^◌', 'code', 'Circunflexo; pressione depois a letra'), key('¨', 'code', 'Trema; pressione depois a letra'),
+            null, null, null, base('Cmd'), base('Nav'), base('Space')
+          ],
+          right: [
+            key('^', 'code'), key('&', 'code'), key('*', 'code'), key('_', 'code'), key('+', 'code'), key('Del'),
+            key('}', 'code'), key('=', 'code'), key('-', 'code'), key('\\', 'code'), key('|', 'code'), key('"', 'code'),
+            key('<', 'code'), key('>', 'code'), key('⌘ [', 'nav', 'Ação anterior no aplicativo'), key('⌘ ]', 'nav', 'Próxima ação no aplicativo'), key('⌘ ←', 'nav', 'Início da linha'), key('⌘ →', 'nav', 'Fim da linha'),
+            base('Enter'), key('Code', 'layer', 'Mantenha pressionada'), base('Option'), null, null, null
+          ]
+        },
+        apple: {
+          note: 'Segure Nav + Code. Controle macOS/iPadOS, escolha o aparelho, force USB ou BLE e ative o mouse.',
+          left: [
+            key('Brilho −', 'system'), key('Brilho +', 'system'), key('Globe', 'system', 'Troca a fonte de entrada/aciona funções Globe'), key('Spotlight', 'system', 'Command + Espaço'), key('App ⇄', 'system', 'Command + Tab'), key('Janela ⇄', 'system', 'Command + acento grave'),
+            key('BT Clear', 'system', 'Limpa apenas o perfil selecionado'), key('BT0', 'system', 'MacBook Air 1'), key('BT1', 'system', 'MacBook Air 2'), key('BT2', 'system', 'iPad'), key('BT3', 'system', 'Perfil adicional'), key('BT4', 'system', 'Perfil adicional'),
+            key('Boot L', 'system', 'Bootloader da metade esquerda'), key('F1', 'system'), key('F2', 'system'), key('F3', 'system'), key('F4', 'system'), key('F5', 'system'),
+            null, null, null, base('Cmd'), base('Nav'), base('Space')
+          ],
+          right: [
+            key('Anterior', 'system'), key('Play', 'system'), key('Próxima', 'system'), key('Mute', 'system'), key('Volume −', 'system'), key('Volume +', 'system'),
+            key('BLE', 'system', 'Prefere a saída Bluetooth'), key('USB', 'system', 'Prefere a saída pelo cabo'), key('Mission', 'system', 'Control + seta para cima'), key('App Exposé', 'system', 'Control + seta para baixo'), base('Base'), key('Mouse on', 'layer', 'Ativa a camada Mouse'),
+            key('F6', 'system'), key('F7', 'system'), key('F8', 'system'), key('F9', 'system'), key('F10', 'system'), key('Boot R', 'system', 'Bootloader da metade direita'),
+            base('Enter'), base('Code'), base('Option'), null, null, null
+          ]
+        },
+        mouse: {
+          note: 'Ative na camada Apple. H/J/K/L movem o ponteiro; a tecla Mouse off retorna ao layout normal.',
+          left: [
+            base(), base(), base(), base(), base(), base(),
+            base(), base(), base(), base(), base(), base(),
+            base(), base(), base(), base(), base(), base(),
+            null, null, null, base('Cmd'), base('Nav'), key('Clique L', 'mouse', 'Clique esquerdo')
+          ],
+          right: [
+            base(), base(), key('Scroll ↑', 'mouse'), key('Scroll ↓', 'mouse'), base(), base(),
+            key('←', 'mouse', 'Mover o ponteiro para a esquerda'), key('↓', 'mouse', 'Mover o ponteiro para baixo'), key('↑', 'mouse', 'Mover o ponteiro para cima'), key('→', 'mouse', 'Mover o ponteiro para a direita'), base(), key('Mouse off', 'layer', 'Desativa a camada Mouse'),
+            base(), key('Voltar', 'mouse', 'Botão lateral 4'), key('Avançar', 'mouse', 'Botão lateral 5'), base(), base(), base(),
+            key('Clique R', 'mouse', 'Clique direito'), key('Clique M', 'mouse', 'Clique do meio'), base('Option'), null, null, null
+          ]
+        }
+      };
+
+      function renderHalf(container, keys, side) {
+        container.replaceChildren();
+        keys.forEach((item, index) => {
+          if (!item) {
+            const spacer = document.createElement('span');
+            spacer.className = 'key-spacer';
+            spacer.setAttribute('aria-hidden', 'true');
+            container.appendChild(spacer);
+            return;
+          }
+
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'key';
+          button.dataset.kind = item.kind;
+          button.setAttribute('aria-label', `${side}, tecla ${index + 1}: ${item.description}`);
+
+          const label = document.createElement('span');
+          label.textContent = item.label;
+          button.appendChild(label);
+
+          if (item.hold) {
+            const hold = document.createElement('span');
+            hold.className = 'key-hold';
+            hold.textContent = item.hold;
+            button.appendChild(hold);
+          }
+
+          button.addEventListener('click', () => {
+            detail.textContent = `${item.label} — ${item.description}`;
+          });
+
+          container.appendChild(button);
+        });
+      }
+
+      function renderLayer(name) {
+        const layer = layers[name];
+        note.textContent = layer.note;
+        detail.textContent = layer.note;
+        renderHalf(leftHalf, layer.left, 'mão esquerda');
+        renderHalf(rightHalf, layer.right, 'mão direita');
+
+        root.querySelectorAll('[data-layer]').forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.layer === name));
+        });
+      }
+
+      root.querySelectorAll('[data-layer]').forEach((button) => {
+        button.addEventListener('click', () => renderLayer(button.dataset.layer));
+      });
+
+      renderLayer('base');
+    })();
+  </script>
+</body>
+</html>
